@@ -1,0 +1,11 @@
+{
+  "appId": "com.laporteuse.game",
+  "appName": "La Porteuse",
+  "webDir": "www",
+  "server": {
+    "url": "http://151.240.30.16:10029/LaPorteuse.html",
+    "androidScheme": "http",
+    "cleartext": true,
+    "allowNavigation": ["*"]
+  }
+}

@@ -1,0 +1,319 @@
+/* ===== LA PORTEUSE — HUD TACTIQUE FPS MODERNE (IDENTITÉ ORIGINALE, ZÉRO BLUR) ===== */
+#sh-hud{position:fixed;inset:0;pointer-events:none;z-index:20;opacity:0;transition:opacity .24s;font-family:"Familjen",system-ui,sans-serif;color:#f3f6f8;user-select:none}
+#sh-hud.on{opacity:1}
+
+/* Dynamic Crosshair / Reticle */
+#sh-cross{position:absolute;left:50%;top:50%;width:0;height:0;transform:translate(-50%,-50%);transition:opacity .1s}
+#sh-cross.hidden{opacity:0}
+#sh-cross .dot{position:absolute;left:-1.5px;top:-1.5px;width:3px;height:3px;border-radius:50%;background:rgba(255,255,255,0.96);box-shadow:0 0 2px rgba(0,0,0,0.9)}
+#sh-cross .tick{position:absolute;background:rgba(255,255,255,0.92);box-shadow:0 0 2px rgba(0,0,0,0.85);transition:transform .05s ease-out,background .08s}
+#sh-cross .t-u{width:1.8px;height:8px;left:-0.9px;bottom:var(--gap,7px)}
+#sh-cross .t-d{width:1.8px;height:8px;left:-0.9px;top:var(--gap,7px)}
+#sh-cross .t-l{height:1.8px;width:8px;top:-0.9px;right:var(--gap,7px)}
+#sh-cross .t-r{height:1.8px;width:8px;top:-0.9px;left:var(--gap,7px)}
+#sh-cross.hit .tick,#sh-cross.hit .dot{background:#f0b429}
+#sh-cross.ads-tight .tick{opacity:0.72}
+
+/* Hitmarker X */
+#sh-hit{position:absolute;left:50%;top:50%;width:32px;height:32px;transform:translate(-50%,-50%) scale(.72);opacity:0;pointer-events:none;transition:opacity .1s,transform .1s}
+#sh-hit.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#sh-hit.hs span{background:#f0b429!important;box-shadow:0 0 8px #f0b429}
+#sh-hit.kill span{background:#ff3b2f!important;height:2.8px;box-shadow:0 0 10px #ff3b2f}
+#sh-hit span{position:absolute;left:50%;top:50%;width:10px;height:2px;background:#ffffff;border-radius:1px;transform-origin:center;box-shadow:0 0 2px rgba(0,0,0,0.75)}
+#sh-hit span:nth-child(1){transform:translate(-50%,-50%) translate(-7px,-7px) rotate(45deg)}
+#sh-hit span:nth-child(2){transform:translate(-50%,-50%) translate(7px,-7px) rotate(-45deg)}
+#sh-hit span:nth-child(3){transform:translate(-50%,-50%) translate(-7px,7px) rotate(-45deg)}
+#sh-hit span:nth-child(4){transform:translate(-50%,-50%) translate(7px,7px) rotate(45deg)}
+
+/* Sniper Scope Overlay (mil-dot tactique original) */
+#sh-scope{position:fixed;inset:0;pointer-events:none;z-index:19;opacity:0;transition:opacity .1s;background:radial-gradient(circle at 50% 50%,transparent 0,transparent min(33vh,33vw),rgba(6,10,14,0.96) min(34.5vh,34.5vw),#04070a 100%)}
+#sh-scope.on{opacity:1}
+#sh-scope::before,#sh-scope::after{content:"";position:absolute;background:rgba(12,18,24,0.92)}
+#sh-scope::before{left:0;right:0;top:50%;height:1.4px;transform:translateY(-50%);box-shadow:0 0 0 1px rgba(243,246,248,0.22)}
+#sh-scope::after{top:0;bottom:0;left:50%;width:1.4px;transform:translateX(-50%);box-shadow:0 0 0 1px rgba(243,246,248,0.22)}
+#sh-scope .sc-ring{position:absolute;left:50%;top:50%;width:min(66vh,66vw);height:min(66vh,66vw);transform:translate(-50%,-50%);border:2px solid rgba(240,180,41,0.55);border-radius:50%;box-shadow:inset 0 0 42px rgba(0,0,0,0.8)}
+#sh-scope .sc-dot{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:#ff3b2f;box-shadow:0 0 8px #ff3b2f}
+#sh-scope .sc-label{position:absolute;left:50%;bottom:calc(50% - min(30vh,30vw));transform:translateX(-50%);font:700 10px "Familjen",monospace;letter-spacing:.22em;text-transform:uppercase;color:rgba(240,180,41,0.88);text-shadow:0 1px 4px #000}
+
+/* Damage Directional Arc & Vignette */
+#sh-dmg-flash{position:fixed;inset:0;pointer-events:none;z-index:18;opacity:0;background:radial-gradient(ellipse at center,transparent 44%,rgba(220,38,26,0.72) 100%);transition:opacity .1s}
+#sh-dmg-arc{position:absolute;left:50%;top:50%;width:214px;height:214px;margin:-107px 0 0 -107px;opacity:0;pointer-events:none;transition:opacity .18s}
+#sh-dmg-arc::before{content:"";position:absolute;left:50%;top:0;width:82px;height:13px;transform:translateX(-50%);border-top:4px solid #ff3b2f;border-radius:50%/100% 100% 0 0;filter:drop-shadow(0 0 8px rgba(255,59,47,0.9))}
+
+/* Top-Left Vitals Strip (Emblème + Vie + Armure + Posture) */
+#sh-vitals{
+  position:absolute;left:max(12px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));
+  display:flex;align-items:center;gap:8px;
+  padding:5px 16px 5px 5px;
+  background:linear-gradient(90deg,rgba(10,16,22,0.88),rgba(16,24,32,0.58));
+  border:1px solid rgba(255,255,255,0.16);
+  clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%);
+  box-shadow:0 3px 14px rgba(0,0,0,0.48);
+}
+#sh-vitals .vt-emblem{
+  width:34px;height:34px;flex-shrink:0;border-radius:50%;
+  background:radial-gradient(circle at 50% 42%,rgba(28,38,48,0.95),rgba(10,14,18,0.95));
+  border:1.5px solid rgba(240,180,41,0.8);
+  display:grid;place-items:center;color:#f5f8fa;
+}
+#sh-vitals .vt-emblem svg{width:18px;height:18px;display:block}
+#sh-vitals .vt-bars{display:flex;flex-direction:column;gap:4px;width:124px}
+.sh-bar-row{display:flex;align-items:center;gap:6px}
+.sh-bar-lbl{display:none}
+.sh-bar-track{flex:1;height:6px;background:rgba(255,255,255,0.14);position:relative;overflow:hidden;transform:skewX(-16deg)}
+.sh-bar-row.ar .sh-bar-track{height:3.8px}
+.sh-bar-fill{height:100%;transition:width .14s ease-out}
+#sh-hp-fill{background:linear-gradient(90deg,#ff4d3b,#f7f9fa);width:100%}
+#sh-hp-fill.low{background:#ff3b2f;animation:sh-pulse .6s ease-in-out infinite}
+#sh-ar-fill{background:linear-gradient(90deg,#38c8ff,#9fe6ff);width:50%}
+.sh-bar-val{font:800 10.5px/1 "Familjen",monospace;min-width:22px;text-align:right;color:#f4f7f9;text-shadow:0 1px 3px rgba(0,0,0,0.85)}
+#sh-vitals .sh-bar-row.ar .sh-bar-val{font-size:8.5px;color:#9fe6ff;opacity:.92}
+#sh-xp-row,#sh-lvl-tag{display:none!important}
+
+/* Reload bar centered under reticle */
+#sh-reload-bar{
+  position:fixed;left:50%;top:calc(50% + 28px);transform:translateX(-50%);
+  width:110px;height:4px;background:rgba(8,12,16,0.78);
+  border:1px solid rgba(255,255,255,0.24);overflow:hidden;opacity:0;
+  transition:opacity .08s;pointer-events:none;z-index:22;border-radius:2px;
+}
+#sh-reload-bar.on{opacity:1}
+#sh-reload-fill{height:100%;width:0%;background:#f0b429}
+#sh-reload-lbl{
+  position:fixed;left:50%;top:calc(50% + 36px);transform:translateX(-50%);
+  font:800 9px/1 "Familjen",sans-serif;letter-spacing:.18em;text-transform:uppercase;
+  color:#f0b429;text-shadow:0 1px 4px #000;opacity:0;pointer-events:none;z-index:22;
+}
+#sh-reload-lbl.on{opacity:1}
+
+/* Bottom-Right Equipped Weapon Readout (nom, mode, chargeur / réserve, posture) */
+#sh-wpn{
+  position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));
+  min-width:176px;padding:8px 13px 7px;text-align:right;
+  background:linear-gradient(270deg,rgba(10,16,22,0.84),rgba(14,22,30,0.44));
+  border:1px solid rgba(255,255,255,0.16);
+  box-shadow:inset -3px 0 0 #f0b429,0 4px 16px rgba(0,0,0,0.42);
+  border-radius:3px;pointer-events:none;
+}
+#sh-wpn-cat{font:700 8.5px/1 "Familjen",sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#f0b429;opacity:.92}
+#sh-wpn-name{font:800 15px/1.15 "Familjen",sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#ffffff;margin-top:2px;text-shadow:0 1px 4px rgba(0,0,0,0.75)}
+#sh-ammo-wrap{display:flex;align-items:baseline;justify-content:flex-end;gap:6px;margin-top:3px}
+#sh-fire-mode{padding:1px 5px;border:1px solid rgba(255,255,255,0.28);border-radius:2px;font:800 8px/1.3 "Familjen",sans-serif;letter-spacing:.12em;color:#dce6ec;text-transform:uppercase}
+#sh-stance-tag{padding:1px 5px;border:1px solid rgba(56,200,255,0.45);border-radius:2px;font:800 8px/1.3 "Familjen",sans-serif;letter-spacing:.12em;color:#8ee4ff;text-transform:uppercase;background:rgba(56,200,255,0.08)}
+#sh-ammo-cur{font:800 28px/0.95 "Familjen",monospace;color:#ffffff;text-shadow:0 2px 6px rgba(0,0,0,0.85)}
+#sh-ammo-cur.low{color:#f0b429}
+#sh-ammo-cur.empty{color:#ff4536;animation:sh-pulse .55s ease-in-out infinite}
+#sh-ammo-res{font:700 13px/1 "Familjen",monospace;color:rgba(215,226,232,0.76)}
+#sh-wpn-keys{margin-top:4px;font:600 9px/1.2 "Familjen",sans-serif;color:rgba(205,218,225,0.68);letter-spacing:.04em}
+#sh-wpn-keys kbd{padding:0 3px;border:1px solid rgba(255,255,255,0.25);border-radius:2px;font:700 8px "Familjen",monospace;color:#f3f6f8}
+
+/* Hide weapon keys hint on touch devices and move readout neatly above right thumb buttons */
+html[data-device="phone"] #sh-wpn,
+html[data-device="tablet"] #sh-wpn{
+  right:max(10px,env(safe-area-inset-right));
+  bottom:auto;
+  top:max(122px,calc(env(safe-area-inset-top) + 114px));
+  min-width:128px;
+  padding:5px 9px 4px;
+}
+html[data-device="phone"] #sh-wpn-name,
+html[data-device="tablet"] #sh-wpn-name{font-size:11.5px}
+html[data-device="phone"] #sh-ammo-cur,
+html[data-device="tablet"] #sh-ammo-cur{font-size:20px}
+html[data-device="phone"] #sh-ammo-res,
+html[data-device="tablet"] #sh-ammo-res{font-size:10.5px}
+html[data-device="phone"] #sh-wpn-keys,
+html[data-device="tablet"] #sh-wpn-keys{display:none!important}
+html[data-device="phone"] #sh-wpn-cat,
+html[data-device="tablet"] #sh-wpn-cat{display:none}
+
+/* Old stats & destruction HUD hidden */
+#sh-stats{display:none!important}
+#sh-destr-hud{display:none!important;opacity:0!important;pointer-events:none!important}
+
+/* Killfeed */
+#sh-feed{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(82px,calc(env(safe-area-inset-top) + 72px));display:flex;flex-direction:column;gap:3px;max-width:250px}
+.sh-fk{padding:2px 8px;background:rgba(10,16,22,0.62);border-left:2px solid #f0b429;font:700 10.5px/1.25 "Familjen",sans-serif;color:#f2f5f7;text-shadow:0 1px 2px #000}
+.sh-fk.hs{border-left-color:#ff4633;color:#ffe6b5}
+
+/* Wave / Round Banner */
+#sh-banner{position:absolute;left:50%;top:18vh;transform:translateX(-50%) scale(.94);text-align:center;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}
+#sh-banner.on{opacity:1;transform:translateX(-50%) scale(1)}
+#sh-banner small{display:block;font:800 11px "Familjen",sans-serif;letter-spacing:.26em;text-transform:uppercase;color:#f0b429;text-shadow:0 2px 10px #000}
+#sh-banner h2{font:800 clamp(26px,4.2vw,46px)/1.05 "Familjen",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#ffffff;text-shadow:0 4px 20px #000}
+
+/* World-space Floating Damage Numbers */
+#sh-world-ui{position:fixed;inset:0;pointer-events:none;z-index:17;overflow:hidden}
+.sh-dmg-num{position:absolute;font:800 15px "Familjen",sans-serif;color:#f4f7f9;text-shadow:0 1px 5px #000;transform:translate(-50%,-50%);pointer-events:none}
+.sh-dmg-num.hs{color:#f0b429;font-size:20px}
+.sh-ebar{position:absolute;width:44px;height:4px;background:rgba(10,14,18,0.75);border:1px solid rgba(255,255,255,0.4);transform:translate(-50%,-50%);pointer-events:none}
+.sh-ebar i{display:block;height:100%;background:#ff4633}
+
+/* Boss Top Bar */
+#sh-boss{position:absolute;left:50%;top:26px;transform:translateX(-50%);width:min(400px,50vw);opacity:0;pointer-events:none;transition:opacity .3s;text-align:center}
+#sh-boss.on{opacity:1}
+#sh-boss small{display:block;font:700 10px "Familjen";letter-spacing:.2em;text-transform:uppercase;color:#f0b429;margin-bottom:3px}
+#sh-boss .track{height:8px;background:rgba(10,14,18,0.82);border:1px solid rgba(240,180,41,0.7);overflow:hidden}
+#sh-boss .fill{height:100%;width:100%;background:linear-gradient(90deg,#c82816,#ff4633,#f0b429)}
+
+/* Top-Center Round Timer Pill */
+#sh-round-pill{
+  position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);
+  z-index:34;display:flex;align-items:center;gap:8px;
+  padding:4px 14px;background:rgba(10,16,22,0.72);
+  border:1px solid rgba(255,255,255,0.16);
+  box-shadow:inset 0 2px 0 rgba(240,180,41,0.88),0 4px 14px rgba(0,0,0,0.45);
+  border-radius:3px;pointer-events:none;color:#f4f7f9;
+}
+#sh-round-pill .rp-round{font:800 9.5px/1 "Familjen",sans-serif;letter-spacing:.14em;color:#f0b429;text-transform:uppercase}
+#sh-round-pill .rp-sep{width:1px;height:11px;background:rgba(255,255,255,0.22)}
+#sh-round-pill .rp-time{font:800 14px/1 "Familjen",monospace;letter-spacing:.06em;min-width:42px;text-align:center;color:#fff}
+#sh-round-pill.warn{box-shadow:inset 0 2px 0 #ff3b2f,0 0 18px rgba(255,59,47,0.45)}
+#sh-round-pill.warn .rp-time{color:#ff5c4c;animation:sh-pulse .55s ease-in-out infinite}
+
+/* ===== SÉLECTEUR D'ÉQUIPEMENT 2 ARMES (SPAWN & ARSENAL) ===== */
+#sh-arsenal{
+  position:fixed;inset:0;z-index:92;display:none;place-items:center;
+  background:rgba(6,10,14,0.86);padding:10px;pointer-events:auto;
+}
+#sh-arsenal.on{display:grid}
+#sh-arsenal .ar-sheet{
+  width:min(980px,96vw);max-height:calc(100dvh - 20px);
+  display:flex;flex-direction:column;overflow:hidden;
+  background:#0e171d;color:#f3f6f8;
+  border:1px solid rgba(255,255,255,0.18);border-radius:8px;
+  box-shadow:inset 0 3px 0 #f0b429,0 24px 80px rgba(0,0,0,0.85);
+}
+#sh-arsenal .ar-head{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:12px 18px;border-bottom:1px solid rgba(255,255,255,0.12);
+  background:rgba(16,26,33,0.92);
+}
+#sh-arsenal h2{font:800 clamp(16px,2.4vw,22px)/1 "Familjen",sans-serif;text-transform:uppercase;letter-spacing:.08em;margin:0;color:#fff}
+#sh-arsenal .ar-sub{font:600 11px "Familjen",sans-serif;color:#9fb2bc}
+
+/* 2 Emplacements d'armes (Principal / Secondaire) */
+#sh-arsenal .ar-slots{
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;
+  padding:10px 18px;background:#111c24;border-bottom:1px solid rgba(255,255,255,0.1);
+}
+#sh-arsenal .ar-slot-pick{
+  display:flex;align-items:center;gap:12px;padding:8px 12px;
+  background:#16232d;border:1.5px solid rgba(255,255,255,0.16);border-radius:6px;
+  cursor:pointer;text-align:left;color:#f3f6f8;transition:border-color .12s,background .12s;
+}
+#sh-arsenal .ar-slot-pick.on{
+  border-color:#f0b429;background:rgba(240,180,41,0.12);
+  box-shadow:inset 0 -2px 0 #f0b429;
+}
+#sh-arsenal .ar-slot-pick .sp-num{
+  width:24px;height:24px;border-radius:4px;flex-shrink:0;
+  display:grid;place-items:center;background:#22323e;color:#d6e0e6;
+  font:800 12px/1 "Familjen",monospace;
+}
+#sh-arsenal .ar-slot-pick.on .sp-num{background:#f0b429;color:#0f161b}
+#sh-arsenal .ar-slot-pick svg{width:76px;height:22px;flex-shrink:0;opacity:.92}
+#sh-arsenal .ar-slot-pick .sp-info{min-width:0;flex:1}
+#sh-arsenal .ar-slot-pick .sp-tag{font:700 8.5px/1 "Familjen",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#9fb2bc}
+#sh-arsenal .ar-slot-pick.on .sp-tag{color:#f0b429}
+#sh-arsenal .ar-slot-pick .sp-name{font:800 14px/1.15 "Familjen",sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+#sh-arsenal .ar-slot-pick .sp-ammo{font:700 10.5px/1 "Familjen",monospace;color:#b8c8d2;white-space:nowrap}
+
+/* Onglets 5 catégories */
+#sh-arsenal .ar-tabs{
+  display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;
+  padding:9px 18px;border-bottom:1px solid rgba(255,255,255,0.08);background:#0f181f;
+}
+#sh-arsenal .ar-tab{
+  flex:1;min-width:84px;padding:7px 10px;border:1px solid rgba(255,255,255,0.16);border-radius:4px;
+  font:800 10.5px/1 "Familjen",sans-serif;letter-spacing:.1em;text-transform:uppercase;
+  color:#cbd7de;background:#16232c;cursor:pointer;transition:all .1s;white-space:nowrap;
+}
+#sh-arsenal .ar-tab.on,#sh-arsenal .ar-tab:hover{background:#f0b429;color:#0e151a;border-color:#f0b429}
+
+/* Grille d'armes */
+#sh-arsenal .ar-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;
+  padding:12px 18px;overflow-y:auto;flex:1;min-height:0;-webkit-overflow-scrolling:touch;
+}
+#sh-arsenal .ar-card{
+  position:relative;border:1.5px solid rgba(255,255,255,0.14);border-radius:6px;
+  padding:11px 13px;background:#142029;cursor:pointer;text-align:left;color:#f3f6f8;
+  transition:border-color .12s,background .12s,transform .1s;
+}
+#sh-arsenal .ar-card:hover{border-color:rgba(255,255,255,0.42);transform:translateY(-1px)}
+#sh-arsenal .ar-card.eq1{border-color:#f0b429;background:rgba(240,180,41,0.11)}
+#sh-arsenal .ar-card.eq2{border-color:#38c8ff;background:rgba(56,200,255,0.11)}
+#sh-arsenal .ar-card .c-badge{
+  position:absolute;right:9px;top:9px;padding:2px 6px;border-radius:3px;
+  font:800 8.5px/1 "Familjen",sans-serif;letter-spacing:.1em;text-transform:uppercase;
+  background:#f0b429;color:#0f161b;
+}
+#sh-arsenal .ar-card.eq2 .c-badge{background:#38c8ff;color:#07131a}
+#sh-arsenal .ar-card .c-sil{height:30px;display:flex;align-items:center;margin:2px 0 6px;color:#e6eef2}
+#sh-arsenal .ar-card .c-sil svg{height:24px;width:auto;max-width:100%}
+#sh-arsenal .ar-card .c-cat{font:700 9px/1 "Familjen",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#f0b429}
+#sh-arsenal .ar-card .c-name{font:800 16px/1.15 "Familjen",sans-serif;margin:2px 0 3px;color:#fff}
+#sh-arsenal .ar-card .c-desc{font:500 10.5px/1.3 "Familjen",sans-serif;color:#9cb0bc;margin-bottom:6px;min-height:26px}
+#sh-arsenal .ar-card .c-meta{font:700 10px/1 "Familjen",monospace;color:#dce6ec;margin-bottom:7px;padding:4px 6px;background:rgba(0,0,0,0.28);border-radius:3px}
+#sh-arsenal .st-row{display:grid;grid-template-columns:58px 1fr;gap:7px;align-items:center;font:700 9px/1 "Familjen",sans-serif;text-transform:uppercase;margin-top:4px;color:#b8c8d2}
+#sh-arsenal .st-track{height:4.5px;background:rgba(255,255,255,0.12);overflow:hidden;border-radius:2px}
+#sh-arsenal .st-fill{height:100%;background:#dce6ec}
+#sh-arsenal .ar-card.eq1 .st-fill{background:#f0b429}
+#sh-arsenal .ar-card.eq2 .st-fill{background:#38c8ff}
+
+/* Pied de modale */
+#sh-arsenal .ar-foot{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:11px 18px;border-top:1px solid rgba(255,255,255,0.12);background:#101a21;
+}
+#sh-arsenal .ar-combo{font:700 11px "Familjen",sans-serif;color:#cbd7de}
+#sh-arsenal .ar-combo b{color:#f0b429}
+#sh-arsenal .ar-acts{display:flex;gap:8px;margin-left:auto}
+#sh-arsenal .ar-btn{padding:10px 20px;background:#22323c;color:#f2f5f7;font:800 11.5px/1 "Familjen",sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;border:1px solid rgba(255,255,255,0.16);border-radius:5px}
+#sh-arsenal .ar-btn.sig{background:linear-gradient(135deg,#f5c142,#d99216);color:#10161b;border-color:#f5c142;box-shadow:0 4px 16px rgba(240,180,41,0.35)}
+
+@media(max-width:720px){
+  #sh-arsenal .ar-head{padding:8px 12px}
+  #sh-arsenal .ar-slots{padding:7px 12px;gap:6px}
+  #sh-arsenal .ar-slot-pick{padding:6px 8px;gap:7px}
+  #sh-arsenal .ar-slot-pick svg{width:44px;height:16px}
+  #sh-arsenal .ar-tabs{padding:6px 12px}
+  #sh-arsenal .ar-grid{grid-template-columns:1fr 1fr;gap:7px;padding:8px 12px}
+  #sh-arsenal .ar-card{padding:8px 9px}
+  #sh-arsenal .ar-card .c-desc{display:none}
+  #sh-arsenal .ar-foot{padding:8px 12px}
+  #sh-arsenal .ar-btn{padding:8px 14px;font-size:10.5px}
+}
+
+/* Wave Upgrade & Game Over */
+#sh-upgrade,#sh-gameover{position:fixed;inset:0;z-index:46;display:none;place-items:center;background:rgba(6,10,14,0.88);pointer-events:auto}
+#sh-upgrade.on,#sh-gameover.on{display:grid}
+#sh-upgrade .up-sheet,#sh-gameover .go-sheet{width:min(480px,92vw);background:#111a20;color:#f2f5f7;padding:24px;text-align:center;border:1px solid rgba(255,255,255,0.18);border-radius:8px;box-shadow:inset 0 3px 0 #f0b429,0 24px 80px #000c}
+#sh-gameover h2{font:800 30px "Familjen",sans-serif;color:#ff4633;text-transform:uppercase;margin-bottom:8px}
+#sh-gameover .go-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 18px}
+#sh-gameover .go-stats div{padding:9px;border:1px solid rgba(255,255,255,0.14);border-radius:5px;background:#16222a;font:600 11px "Familjen";color:#9fb0b8}
+#sh-gameover .go-stats b{display:block;font:800 20px "Familjen";color:#fff}
+#sh-gameover button{padding:9px 18px;background:#22323c;color:#f2f5f7;font:700 12px "Familjen";text-transform:uppercase;border:0;border-radius:5px;cursor:pointer}
+#sh-gameover button.sig{background:#f0b429;color:#10161b}
+
+/* Masque éléments narratifs originaux */
+#obj,#sub,#cap,#hint,#prompt,#dial,#noise,#menace,#page,#toast,#hud{display:none!important;opacity:0!important;pointer-events:none!important}
+
+/* Loader */
+#sh-loader{position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:#0a1116;color:#f4f7f9;transition:opacity .45s ease,visibility .45s ease}
+#sh-loader.done{opacity:0;visibility:hidden;pointer-events:none}
+#sh-loader .ld-box{width:min(460px,86vw);text-align:center}
+#sh-loader h1{font:400 clamp(36px,5vw,54px)/1 "Young Serif",serif;margin-bottom:8px}
+#sh-loader .ld-tag{font:700 11px "Familjen";letter-spacing:.22em;text-transform:uppercase;color:#f0b429;margin-bottom:22px}
+#sh-loader .ld-track{width:100%;height:6px;background:#16222a;border:1px solid rgba(255,255,255,0.2);border-radius:4px;overflow:hidden}
+#sh-loader .ld-fill{height:100%;width:0%;background:linear-gradient(90deg,#d99216,#f5c142);transition:width .22s ease-out}
+#sh-loader .ld-meta{margin-top:10px;display:flex;justify-content:space-between;font:600 12px "Familjen";color:#9fb0b8}
+#sh-loader .ld-pct{color:#fff;font-weight:700}
+
+#sh-charge-wrap{position:absolute;left:50%;top:calc(50% + 34px);transform:translateX(-50%);width:120px;height:5px;background:rgba(10,14,18,0.75);border:1px solid rgba(255,255,255,0.35);opacity:0;pointer-events:none;overflow:hidden;border-radius:2px}
+#sh-charge-wrap.on{opacity:1}
+#sh-charge-fill{height:100%;width:0%;background:linear-gradient(90deg,#f0b429,#fff)}
+
+@keyframes sh-pulse{50%{opacity:.48}}
+@keyframes sh-fk-in{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}

@@ -1,0 +1,200 @@
+/* Plein écran propre sans bandes blanches/grises sur Android */
+html,body{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;overflow:hidden;background:#0a1116!important;margin:0;padding:0;touch-action:none}
+#c{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;display:block!important;object-fit:cover!important;background:#0a1116!important}
+
+/* ===== LA PORTEUSE — COMMANDES TACTILES FPS COMPLETES (ZÉRO BLUR = 60 FPS) ===== */
+#sh-touch{position:fixed;inset:0;z-index:26;pointer-events:none;display:none;touch-action:none;user-select:none;-webkit-user-select:none}
+#sh-touch.on{display:block}
+
+/* Zone tactile droite pour regarder autour / viser */
+#sh-look-zone{position:absolute;right:0;top:0;width:58%;height:100%;pointer-events:auto;touch-action:none}
+
+/* Joystick flottant */
+#sh-joy{
+  position:absolute;
+  left:max(30px,env(safe-area-inset-left));
+  bottom:max(36px,env(safe-area-inset-bottom));
+  width:116px;height:116px;border-radius:50%;
+  background:radial-gradient(circle,rgba(12,16,20,0.16) 0%,rgba(12,16,20,0.44) 100%);
+  border:1.5px solid rgba(255,255,255,0.24);
+  box-shadow:0 2px 14px rgba(0,0,0,0.3);
+  pointer-events:auto;touch-action:none;
+}
+#sh-joy .joy-ring,#sh-joy .joy-arr{display:none!important}
+#sh-joy-knob{
+  position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;
+  border-radius:50%;
+  background:radial-gradient(circle at 38% 34%,rgba(232,235,238,0.92),rgba(195,200,206,0.82));
+  border:1.5px solid rgba(255,255,255,0.62);
+  box-shadow:0 3px 12px rgba(0,0,0,0.38);
+  pointer-events:none;
+}
+
+/* Boutons tactiques circulaires translucides (zéro backdrop-filter!) */
+.sh-tbtn{
+  position:absolute;width:46px;height:46px;border-radius:50%;
+  background:rgba(14,20,26,0.40);
+  border:1.5px solid rgba(255,255,255,0.52);
+  color:rgba(255,255,255,0.96);
+  font:800 7.5px/1 "Familjen",sans-serif;letter-spacing:.06em;text-transform:uppercase;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  pointer-events:auto;touch-action:none;
+  box-shadow:0 2px 10px rgba(0,0,0,0.32);
+  transition:transform .06s,background .08s,border-color .08s;
+}
+.sh-tbtn svg{width:22px;height:22px;display:block;pointer-events:none}
+.sh-tbtn span{display:none;pointer-events:none}
+.sh-tbtn:active,.sh-tbtn.down{transform:scale(.9);background:rgba(255,255,255,0.28);border-color:#fff}
+.sh-tbtn.active{background:rgba(240,180,41,0.38);color:#fff8e6;border-color:#f0b429;box-shadow:0 0 14px rgba(240,180,41,0.48)}
+
+/* Gros bouton TIR principal */
+.sh-tbtn.fire{
+  width:90px;height:90px;
+  border:2px solid rgba(255,255,255,0.72);
+  background:radial-gradient(circle,rgba(255,255,255,0.18) 0%,rgba(20,26,32,0.42) 100%);
+  box-shadow:0 0 0 4px rgba(10,14,18,0.2),inset 0 0 0 6px rgba(255,255,255,0.08),0 4px 18px rgba(0,0,0,0.36);
+}
+.sh-tbtn.fire svg{width:42px;height:42px;transform:rotate(-45deg)}
+.sh-tbtn.fire.down{background:radial-gradient(circle,rgba(240,180,41,0.48) 0%,rgba(255,255,255,0.22) 100%);border-color:#fff5d6;transform:scale(.92)}
+
+/* Arc du pouce droit */
+#tb-fire{right:max(106px,calc(env(safe-area-inset-right) + 96px));bottom:max(54px,calc(env(safe-area-inset-bottom) + 46px))}
+#tb-ads{right:max(50px,calc(env(safe-area-inset-right) + 40px));bottom:max(122px,calc(env(safe-area-inset-bottom) + 114px));width:48px;height:48px}
+#tb-jump{right:max(16px,calc(env(safe-area-inset-right) + 8px));bottom:max(82px,calc(env(safe-area-inset-bottom) + 74px));width:44px;height:44px}
+#tb-crouch{right:max(20px,calc(env(safe-area-inset-right) + 12px));bottom:max(24px,calc(env(safe-area-inset-bottom) + 16px));width:44px;height:44px}
+#tb-prone{right:max(72px,calc(env(safe-area-inset-right) + 64px));bottom:max(14px,calc(env(safe-area-inset-bottom) + 6px));width:40px;height:40px}
+#tb-reload{right:max(124px,calc(env(safe-area-inset-right) + 116px));bottom:max(14px,calc(env(safe-area-inset-bottom) + 6px));width:42px;height:42px}
+#tb-reload.low{border-color:#ff5c42;box-shadow:0 0 12px rgba(255,92,66,0.7);animation:sh-pulse .7s ease-in-out infinite}
+
+/* Bouton changement d'arme (1 ↔ 2) rapide à droite */
+#tb-swap{
+  right:max(162px,calc(env(safe-area-inset-right) + 154px));
+  bottom:max(120px,calc(env(safe-area-inset-bottom) + 112px));
+  width:44px;height:44px;border-color:rgba(240,180,41,0.75);color:#ffe7ab;
+}
+
+/* Bouton SPRINT continu juste au-dessus du joystick gauche */
+#tb-sprint{
+  left:calc(max(30px,env(safe-area-inset-left)) + 36px);
+  bottom:calc(max(36px,env(safe-area-inset-bottom)) + 126px);
+  width:44px;height:36px;border-radius:18px;
+}
+#tb-sprint svg{width:20px;height:20px}
+#tb-sprint.active{background:rgba(56,200,255,0.34);border-color:#38c8ff;color:#e6f9ff;box-shadow:0 0 12px rgba(56,200,255,0.45)}
+
+/* Masque les anciens boutons inutilisés */
+#tb-use,#tb-throw,#tb-wpn-prev,#tb-wpn-next,#tb-layout{display:none!important}
+
+/* Barre d'édition tactile */
+#sh-touch-bar{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);z-index:95;display:none;align-items:center;gap:10px;padding:7px 14px;background:rgba(12,18,24,0.95);border:1px solid rgba(255,255,255,0.35);border-radius:8px;color:#f4f7f9;font:700 11px "Familjen",sans-serif;pointer-events:auto}
+#sh-touch-bar.on{display:flex!important}
+#sh-touch-bar button{padding:5px 10px;background:#1d2b35;color:#fff;border:1px solid rgba(255,255,255,0.28);border-radius:4px;font:700 11px "Familjen";cursor:pointer}
+#sh-touch-bar button.sig{background:#f0b429;color:#10161b;border-color:#f0b429}
+#sh-touch.editing [data-drag]{outline:2px dashed #f0b429;outline-offset:3px}
+
+/* Puce FPS + Ping masquée (dispo via F3) */
+#sh-net-chip{display:none!important}
+
+/* Boutons utilitaires haut gauche : Multijoueur, Réglages, Équipement */
+#sh-mp-btn,#sh-perf-btn,#sh-loadout-btn{
+  position:fixed!important;top:max(14px,env(safe-area-inset-top))!important;
+  z-index:35!important;width:30px!important;height:30px!important;padding:0!important;border-radius:50%!important;
+  background:rgba(12,18,24,0.58)!important;border:1px solid rgba(255,255,255,0.30)!important;
+  color:#f4f7f9!important;font:700 13px/1 "Familjen",sans-serif!important;
+  display:grid!important;place-items:center!important;cursor:pointer!important;pointer-events:auto!important;
+  box-shadow:0 2px 8px rgba(0,0,0,0.36)!important;transition:background .12s,border-color .12s;
+}
+#sh-mp-btn{left:calc(max(12px,env(safe-area-inset-left)) + 190px)!important}
+#sh-perf-btn{left:calc(max(12px,env(safe-area-inset-left)) + 226px)!important}
+#sh-loadout-btn{left:calc(max(12px,env(safe-area-inset-left)) + 262px)!important;border-color:rgba(240,180,41,0.6)!important;color:#f0b429!important}
+#sh-mp-btn svg,#sh-loadout-btn svg{width:15px;height:15px;display:block;pointer-events:none}
+#sh-mp-btn:hover,#sh-perf-btn:hover,#sh-loadout-btn:hover{background:rgba(240,180,41,0.9)!important;color:#10161b!important;border-color:#f0b429!important}
+
+/* Cache le HUD secondaire sur l'écran titre & derrière les modals */
+body.on-title #sh-mp-btn,
+body.on-title #sh-perf-btn,
+body.on-title #sh-loadout-btn,
+body.on-title #sh-net-chip,
+body.on-title #sh-round-pill,
+body.on-title #sf-kd,
+body.on-title #sf-chal,
+body.on-title #sf-radar,
+body.on-title #tb-dash{display:none!important}
+body.modal-open #sh-round-pill,
+body.modal-open #sf-radar,
+body.modal-open #sf-kd{opacity:0!important;pointer-events:none!important}
+
+/* Cache l'ancien #tb-dash sur mobile (remplacé par #tb-sprint intégré à #sh-touch) */
+html[data-device="phone"] #tb-dash,
+html[data-device="tablet"] #tb-dash{display:none!important}
+
+/* Alerte orientation portrait */
+#sh-orient{position:fixed;inset:0;z-index:900;display:none;place-items:center;background:#0a1116f0;color:#f4f7f9;text-align:center;padding:24px;font-family:"Familjen",sans-serif}
+#sh-orient.on{display:grid}
+#sh-orient h2{font-size:24px;margin-bottom:8px;text-transform:uppercase;letter-spacing:.08em}
+#sh-orient p{font:500 14px "Familjen";color:#9fb0b8}
+
+/* Ajustements téléphone paysage compact */
+html[data-device="phone"] #sh-vitals{padding:3px 12px 3px 4px;gap:6px}
+html[data-device="phone"] #sh-vitals .vt-emblem{width:28px;height:28px}
+html[data-device="phone"] #sh-vitals .vt-bars{width:94px}
+html[data-device="phone"] #sh-mp-btn{left:calc(max(12px,env(safe-area-inset-left)) + 154px)!important;width:28px!important;height:28px!important;top:max(12px,env(safe-area-inset-top))!important}
+html[data-device="phone"] #sh-perf-btn{left:calc(max(12px,env(safe-area-inset-left)) + 186px)!important;width:28px!important;height:28px!important;top:max(12px,env(safe-area-inset-top))!important}
+html[data-device="phone"] #sh-loadout-btn{left:calc(max(12px,env(safe-area-inset-left)) + 218px)!important;width:28px!important;height:28px!important;top:max(12px,env(safe-area-inset-top))!important}
+html[data-device="phone"] #sh-round-pill{padding:3px 10px;gap:6px;top:max(8px,env(safe-area-inset-top))}
+html[data-device="phone"] #sh-round-pill .rp-round{font-size:8.5px}
+html[data-device="phone"] #sh-round-pill .rp-time{font-size:12px;min-width:36px}
+html[data-device="phone"] #sh-joy{width:102px;height:102px;left:max(20px,env(safe-area-inset-left));bottom:max(30px,env(safe-area-inset-bottom))}
+html[data-device="phone"] #sh-joy-knob{width:40px;height:40px;margin:-20px 0 0 -20px}
+html[data-device="phone"] #tb-sprint{left:calc(max(20px,env(safe-area-inset-left)) + 30px);bottom:calc(max(30px,env(safe-area-inset-bottom)) + 110px);width:42px;height:32px}
+html[data-device="phone"] .sh-tbtn.fire{width:80px;height:80px}
+html[data-device="phone"] .sh-tbtn.fire svg{width:36px;height:36px}
+html[data-device="phone"] #tb-fire{right:max(88px,calc(env(safe-area-inset-right) + 78px));bottom:max(46px,calc(env(safe-area-inset-bottom) + 38px))}
+html[data-device="phone"] #tb-ads{right:max(40px,calc(env(safe-area-inset-right) + 30px));bottom:max(108px,calc(env(safe-area-inset-bottom) + 100px));width:42px;height:42px}
+html[data-device="phone"] #tb-jump{right:max(12px,calc(env(safe-area-inset-right) + 4px));bottom:max(70px,calc(env(safe-area-inset-bottom) + 62px));width:40px;height:40px}
+html[data-device="phone"] #tb-crouch{right:max(16px,calc(env(safe-area-inset-right) + 8px));bottom:max(18px,calc(env(safe-area-inset-bottom) + 10px));width:40px;height:40px}
+html[data-device="phone"] #tb-prone{right:max(62px,calc(env(safe-area-inset-right) + 54px));bottom:max(10px,calc(env(safe-area-inset-bottom) + 2px));width:36px;height:36px}
+html[data-device="phone"] #tb-reload{right:max(106px,calc(env(safe-area-inset-right) + 98px));bottom:max(10px,calc(env(safe-area-inset-bottom) + 2px));width:38px;height:38px}
+html[data-device="phone"] #tb-swap{right:max(146px,calc(env(safe-area-inset-right) + 138px));bottom:max(104px,calc(env(safe-area-inset-bottom) + 96px));width:38px;height:38px}
+
+/* Modal Multijoueur */
+#sh-mp-modal{position:fixed;inset:0;z-index:80;display:none;place-items:center;background:#0b1414e2;pointer-events:auto;padding:10px 14px;overflow:auto}
+#sh-mp-modal.on{display:grid}
+#sh-mp-modal .mp-sheet{width:min(760px,96vw);max-height:calc(100dvh - 20px);overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--paper);color:var(--ink);padding:clamp(14px,2.4vw,26px);border-radius:8px;box-shadow:0 24px 80px #000c;margin:auto}
+#sh-mp-modal .mp-head{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #12201f33;padding-bottom:10px;margin-bottom:14px}
+#sh-mp-modal h2{font:400 clamp(24px,3.2vw,36px)/1 "Young Serif",serif;margin:0}
+#sh-mp-modal .mp-dev{font:700 11px "Familjen";letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;background:var(--ink);color:var(--paper);border-radius:3px}
+#sh-mp-modal .mp-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+#sh-mp-modal .mp-card{border:1.5px solid #12201f33;background:#ffffff38;padding:14px}
+#sh-mp-modal .mp-card h3{font:400 19px "Young Serif",serif;margin:0 0 8px;color:var(--ink)}
+#sh-mp-modal label{display:block;font:700 11px "Familjen";letter-spacing:.08em;text-transform:uppercase;color:#12201fcc;margin:8px 0 3px}
+#sh-mp-modal input{width:100%;padding:8px 10px;border:1.5px solid #12201f55;background:#fff8;color:var(--ink);font:600 14px "Familjen"}
+#sh-mp-modal .mp-btn{padding:9px 16px;background:var(--ink);color:var(--paper);border:0;font:700 12px "Familjen";letter-spacing:.1em;text-transform:uppercase;cursor:pointer;margin-top:10px;min-height:40px}
+#sh-mp-modal .mp-btn.sig{background:var(--sig)}
+#sh-mp-modal .mp-btn.out{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+#sh-mp-modal .mp-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#sh-mp-modal .mp-rooms{margin-top:8px;display:flex;flex-direction:column;gap:6px;max-height:150px;overflow:auto}
+#sh-mp-modal .mp-room{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border:1px solid #12201f33;background:#fff5;font:600 12px "Familjen"}
+#sh-mp-modal .mp-code-big{font:400 34px/1 "Young Serif",serif;letter-spacing:.18em;color:var(--sig);margin:6px 0}
+#sh-mp-modal .mp-plist{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+#sh-mp-modal .mp-pitem{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-left:3px solid var(--ink);background:#fff6;font:700 13px "Familjen"}
+#sh-mp-modal .mp-pitem.host{border-left-color:var(--sig)}
+#sh-mp-modal .mp-badge{font:700 10px "Familjen";padding:2px 7px;background:var(--ink);color:var(--paper);border-radius:3px;letter-spacing:.08em}
+#sh-mp-modal .mp-badge.phone{background:#2d6a4f}
+#sh-mp-modal .mp-badge.tablet{background:#1d4e89}
+#sh-mp-modal .mp-status{margin-top:10px;font:600 12px "Familjen";color:#12201fbb}
+#sh-mp-modal .mp-err{color:#b02010;font-weight:700}
+
+/* Tags joueurs distants */
+.sh-rtag{position:fixed;transform:translate(-50%,-100%);pointer-events:none;z-index:16;text-align:center;font:700 10.5px "Familjen";color:#f4f7f9;text-shadow:0 1px 4px #000}
+.sh-rtag b{padding:1px 6px;background:rgba(10,16,22,0.72);border:1px solid rgba(255,255,255,0.22);border-radius:3px;white-space:nowrap}
+.sh-rtag i{display:block;width:40px;height:3px;background:rgba(10,16,22,0.78);border:1px solid rgba(255,255,255,0.28);margin:2px auto 0}
+.sh-rtag i u{display:block;height:100%;background:#ff4633;text-decoration:none}
+
+@media(max-width:760px){
+  #sh-mp-modal .mp-grid{grid-template-columns:1fr}
+  #sh-mp-modal .mp-sheet{padding:16px;width:96vw;max-height:calc(100dvh - 20px)}
+  #sh-perf-modal{padding:10px!important}
+  #sh-perf-modal > div{padding:14px 16px!important;width:96vw!important;max-height:calc(100dvh - 20px)!important;clip-path:none!important;border-radius:8px!important}
+  #sh-perf-modal > div > div[style*="grid-template-columns:1fr 1fr"]{grid-template-columns:1fr!important}
+}

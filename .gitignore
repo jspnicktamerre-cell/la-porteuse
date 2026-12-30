@@ -1,0 +1,25 @@
+# Dépendances & builds
+node_modules/
+android-app/node_modules/
+android-app/**/build/
+android-app/.gradle/
+android-app/**/.cxx/
+android-app/local.properties
+*.keystore
+*.jks
+
+# Secrets / identifiants (JAMAIS commités)
+.env
+*.pem
+*.key
+sftp_*.txt
+askpass_*.bat
+secrets.*
+
+# Fichiers temporaires
+scratch/
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+backups/*.html

@@ -1,0 +1,15 @@
+{
+  "name": "la-porteuse-server",
+  "version": "1.0.0",
+  "description": "Serveur multijoueur temps reel WebSocket + HTTP pour La Porteuse (zero dependance)",
+  "main": "lan_server.js",
+  "scripts": {
+    "start": "node lan_server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.21.0"
+  }
+}
